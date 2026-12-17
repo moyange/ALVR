@@ -1,0 +1,1742 @@
+--- /dev/null
++++ b/README.zh-CN.md
+@@ -0,0 +1,10 @@
++# ALVR v21 dev17 简体中文测试版
++
++非官方 Windows 汉化分支。上游源码保持 MIT 许可证。主界面、设置标签、预设、向导、统计与启动器已进行简体中文适配。未翻译的技术术语、部分高级帮助和底层日志保留英文。
++
++- 不改变 JSON 配置标识、网络协议、编解码器或眼动追踪行为。
++- Windows 发布包由 GitHub Actions 编译，含 Noto Sans SC 字体与 OFL 许可证。
++- 启动器仍使用上游官方版本下载接口；使用汉化串流端请直接解压中文 streamer ZIP 并启动控制面板。
++- Quest 客户端保持与上游同版本；未在真机上验收，不建议用于生产环境。
++
++[Windows 测试版发布](https://github.com/moyange/ALVR/releases) · [构建日志](https://github.com/moyange/ALVR/actions)
+--- a/alvr/dashboard/src/dashboard/components/about.rs
++++ b/alvr/dashboard/src/dashboard/components/about.rs
+@@ -3,20 +3,20 @@
+ use eframe::egui::{Frame, RichText, ScrollArea, Ui};
+ 
+ pub fn about_tab_ui(ui: &mut Ui) {
+-    ui.label(RichText::new(format!("ALVR streamer v{}", *ALVR_VERSION)).size(30.0));
++    ui.label(RichText::new(format!("ALVR 串流服务端 v{}", *ALVR_VERSION)).size(30.0));
+     ui.add_space(10.0);
+-    ui.hyperlink_to("Visit us on GitHub", "https://github.com/alvr-org/ALVR");
+-    ui.hyperlink_to("Join us on Discord", "https://discord.gg/ALVR");
++    ui.hyperlink_to("访问 GitHub 项目", "https://github.com/alvr-org/ALVR");
++    ui.hyperlink_to("加入 Discord 社区", "https://discord.gg/ALVR");
+     ui.hyperlink_to(
+-        "Latest release",
++        "最新版本",
+         "https://github.com/alvr-org/ALVR/releases/latest",
+     );
+     ui.hyperlink_to(
+-        "Donate to ALVR on Open Collective",
++        "通过 Open Collective 捐助 ALVR",
+         "https://opencollective.com/alvr",
+     );
+     ui.add_space(10.0);
+-    ui.label("License:");
++    ui.label("许可证：");
+     Frame::group(ui.style())
+         .fill(theme::DARKER_BG)
+         .inner_margin(theme::FRAME_PADDING)
+--- a/alvr/dashboard/src/dashboard/components/debug.rs
++++ b/alvr/dashboard/src/dashboard/components/debug.rs
+@@ -5,24 +5,23 @@
+     let mut request = None;
+ 
+     ui.label(
+-        "Recording from ALVR using the buttons below is not suitable for capturing gameplay.
+-For that, use other means of recording, for example through headset or desktop VR output.",
++        "下方按钮用于录制 ALVR 串流，不适用于游戏实况录制。录制游戏请使用头显或桌面 VR 输出等其他方式。",
+     );
+ 
+     ui.columns(4, |ui| {
+-        if ui[0].button("Capture frame").clicked() {
++        if ui[0].button("捕获帧").clicked() {
+             request = Some(ServerRequest::CaptureFrame);
+         }
+ 
+-        if ui[1].button("Insert IDR").clicked() {
++        if ui[1].button("插入 IDR 帧").clicked() {
+             request = Some(ServerRequest::InsertIdr);
+         }
+ 
+-        if ui[2].button("Start recording").clicked() {
++        if ui[2].button("开始录制").clicked() {
+             request = Some(ServerRequest::StartRecording);
+         }
+ 
+-        if ui[3].button("Stop recording").clicked() {
++        if ui[3].button("停止录制").clicked() {
+             request = Some(ServerRequest::StopRecording);
+         }
+     });
+--- a/alvr/dashboard/src/dashboard/components/devices.rs
++++ b/alvr/dashboard/src/dashboard/components/devices.rs
+@@ -66,8 +66,7 @@
+                             ui.add_space(theme::FRAME_TEXT_SPACING);
+                             ui.heading(
+                                 RichText::new(
+-                                    "ALVR requires running SteamVR! \
+-                                    Devices will not be discovered or connected.",
++                                    "ALVR 需要 SteamVR 正在运行！否则无法发现或连接设备。",
+                                 )
+                                 .color(Color32::BLACK)
+                                 .size(16.0),
+@@ -76,7 +75,7 @@
+ 
+                         #[cfg(not(target_arch = "wasm32"))]
+                         ui.with_layout(Layout::right_to_left(eframe::emath::Align::Center), |ui| {
+-                            if ui.button("Launch SteamVR").clicked() {
++                            if ui.button("启动 SteamVR").clicked() {
+                                 crate::steamvr_launcher::LAUNCHER.lock().launch_steamvr();
+                             }
+                         });
+@@ -123,7 +122,7 @@
+         });
+ 
+         if let Some(mut state) = self.edit_popup_state.take() {
+-            Window::new("Edit connection")
++            Window::new("编辑连接")
+                 .anchor(Align2::CENTER_CENTER, (0.0, 0.0))
+                 .resizable(false)
+                 .collapsible(false)
+@@ -133,7 +132,7 @@
+                     ui.columns(2, |ui| {
+                         ui[0].horizontal(|ui| {
+                             ui.add_space(5.0);
+-                            ui.label("Hostname:");
++                            ui.label("主机名：");
+                         });
+                         ui[1].add_enabled(
+                             state.new_devices,
+@@ -142,22 +141,22 @@
+ 
+                         ui[0].horizontal(|ui| {
+                             ui.add_space(5.0);
+-                            ui.label("IP Addresses:");
++                            ui.label("IP 地址：");
+                         });
+                         for address in &mut state.ips {
+                             ui[1].text_edit_singleline(address);
+                         }
+-                        if ui[1].button("Add new").clicked() {
++                        if ui[1].button("新增").clicked() {
+                             state.ips.push("192.168.X.X".into());
+                         }
+                     });
+ 
+                     ui.columns(2, |ui| {
+-                        if ui[0].button("Cancel").clicked() {
++                        if ui[0].button("取消").clicked() {
+                             return;
+                         }
+ 
+-                        if ui[1].button("Save").clicked() {
++                        if ui[1].button("保存").clicked() {
+                             let manual_ips =
+                                 state.ips.iter().filter_map(|s| s.parse().ok()).collect();
+ 
+@@ -205,7 +204,7 @@
+                     .num_columns(2)
+                     .spacing(egui::vec2(8.0, 8.0))
+                     .show(ui, |ui| {
+-                        ui.heading("Wired Connection");
++                        ui.heading("有线连接");
+                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                             let mut wired = maybe_client.is_some();
+ 
+@@ -233,7 +232,7 @@
+ 
+                         if let Some(progress) = adb_download_progress.filter(|p| *p < 1.0) {
+                             ui.horizontal(|ui| {
+-                                ui.label("ADB download progress");
++                                ui.label("ADB 下载进度");
+                             });
+                             ui.horizontal(|ui| {
+                                 ui.add(ProgressBar::new(progress).animate(true).show_percentage());
+@@ -268,7 +267,7 @@
+             ui.vertical_centered_justified(|ui| {
+                 ui.horizontal(|ui| {
+                     ui.add_space(theme::FRAME_TEXT_SPACING);
+-                    ui.heading("New Wireless Devices");
++                    ui.heading("新发现的无线设备");
+ 
+                     // Extend to the right
+                     ui.with_layout(Layout::right_to_left(Align::Center), |_| ());
+@@ -287,7 +286,7 @@
+                                     ui.label(hostname);
+                                 });
+                                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+-                                    if ui.button("Trust").clicked() {
++                                    if ui.button("信任").clicked() {
+                                         request = Some(ServerRequest::UpdateClientList {
+                                             hostname: hostname.clone(),
+                                             action: ClientConnectionsAction::Trust,
+@@ -317,11 +316,11 @@
+             Grid::new(0).num_columns(2).show(ui, |ui| {
+                 ui.horizontal(|ui| {
+                     ui.add_space(theme::FRAME_TEXT_SPACING);
+-                    ui.heading("Trusted Wireless Devices");
++                    ui.heading("已信任的无线设备");
+                 });
+ 
+                 ui.with_layout(Layout::right_to_left(eframe::emath::Align::Center), |ui| {
+-                    if ui.button("Add device manually").clicked() {
++                    if ui.button("手动添加设备").clicked() {
+                         *edit_popup_state = Some(EditPopupState {
+                             hostname: "XXXX.client.local.".into(),
+                             new_devices: true,
+@@ -352,16 +351,16 @@
+                                 ui.label(format!(
+                                     "{hostname}: {}",
+                                     data.current_ip
+-                                        .map_or_else(|| "Unknown IP".into(), |ip| ip.to_string()),
++                                        .map_or_else(|| "未知 IP".into(), |ip| ip.to_string()),
+                                 ));
+                                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+-                                    if ui.button("Remove").clicked() {
++                                    if ui.button("移除").clicked() {
+                                         request = Some(ServerRequest::UpdateClientList {
+                                             hostname: hostname.clone(),
+                                             action: ClientConnectionsAction::RemoveEntry,
+                                         });
+                                     }
+-                                    if ui.button("Edit").clicked() {
++                                    if ui.button("编辑").clicked() {
+                                         *edit_popup_state = Some(EditPopupState {
+                                             new_devices: false,
+                                             hostname: hostname.to_owned(),
+@@ -383,12 +382,12 @@
+ 
+ fn connection_label(ui: &mut Ui, connection_state: &ConnectionState) {
+     match connection_state {
+-        ConnectionState::Disconnected => ui.colored_label(Color32::GRAY, "Disconnected"),
+-        ConnectionState::Connecting => ui.colored_label(log_colors::WARNING_LIGHT, "Connecting"),
+-        ConnectionState::Connected => ui.colored_label(theme::OK_GREEN, "Connected"),
+-        ConnectionState::Streaming => ui.colored_label(theme::OK_GREEN, "Streaming"),
++        ConnectionState::Disconnected => ui.colored_label(Color32::GRAY, "未连接"),
++        ConnectionState::Connecting => ui.colored_label(log_colors::WARNING_LIGHT, "连接中"),
++        ConnectionState::Connected => ui.colored_label(theme::OK_GREEN, "已连接"),
++        ConnectionState::Streaming => ui.colored_label(theme::OK_GREEN, "串流中"),
+         ConnectionState::Disconnecting => {
+-            ui.colored_label(log_colors::WARNING_LIGHT, "Disconnecting")
++            ui.colored_label(log_colors::WARNING_LIGHT, "正在断开")
+         }
+     };
+ }
+--- a/alvr/dashboard/src/dashboard/components/installation.rs
++++ b/alvr/dashboard/src/dashboard/components/installation.rs
+@@ -43,16 +43,16 @@
+         }
+ 
+         ui.vertical_centered_justified(|ui| {
+-            if ui.button("Run setup wizard").clicked() {
++            if ui.button("运行设置向导").clicked() {
+                 requests.push(InstallationTabRequest::OpenSetupWizard);
+             }
+             ui.columns(2, |ui| {
+-                if ui[0].button("Add firewall rules").clicked() {
++                if ui[0].button("添加防火墙规则").clicked() {
+                     requests.push(InstallationTabRequest::ServerRequest(
+                         ServerRequest::AddFirewallRules,
+                     ));
+                 }
+-                if ui[1].button("Remove firewall rules").clicked() {
++                if ui[1].button("移除防火墙规则").clicked() {
+                     requests.push(InstallationTabRequest::ServerRequest(
+                         ServerRequest::RemoveFirewallRules,
+                     ));
+@@ -64,12 +64,12 @@
+                 .inner_margin(theme::FRAME_PADDING)
+                 .show(ui, |ui| {
+                     ui.vertical_centered_justified(|ui| {
+-                        ui.label(RichText::new("Registered drivers").size(18.0));
++                        ui.label(RichText::new("已注册的驱动").size(18.0));
+                     });
+ 
+                     Grid::new(0).num_columns(2).show(ui, |ui| {
+                         for driver_path in &self.drivers {
+-                            if ui.button("Remove").clicked() {
++                            if ui.button("移除").clicked() {
+                                 requests.push(InstallationTabRequest::ServerRequest(
+                                     ServerRequest::UnregisterDriver(driver_path.clone()),
+                                 ));
+@@ -85,7 +85,7 @@
+                         }
+                     });
+ 
+-                    if ui.button("Register ALVR driver").clicked() {
++                    if ui.button("注册 ALVR 驱动").clicked() {
+                         requests.push(InstallationTabRequest::ServerRequest(
+                             ServerRequest::RegisterAlvrDriver,
+                         ));
+--- a/alvr/dashboard/src/dashboard/components/logs.rs
++++ b/alvr/dashboard/src/dashboard/components/logs.rs
+@@ -74,7 +74,7 @@
+ 
+     pub fn ui(&mut self, ui: &mut Ui) {
+         ui.horizontal(|ui| {
+-            if ui.button("Copy all").clicked() {
++            if ui.button("复制全部").clicked() {
+                 ui.output_mut(|out| {
+                     out.commands
+                         .push(OutputCommand::CopyText(self.entries.iter().fold(
+@@ -88,14 +88,14 @@
+                         )));
+                 })
+             }
+-            if ui.button("Open logs directory").clicked() {
++            if ui.button("打开日志目录").clicked() {
+                 let log_dir = crate::get_filesystem_layout().log_dir;
+                 ui.ctx().open_url(OpenUrl::same_tab(format!(
+                     "file://{}",
+                     log_dir.to_string_lossy()
+                 )));
+             }
+-            if ui.button("Clear all").clicked() {
++            if ui.button("清空全部").clicked() {
+                 self.entries.clear();
+             }
+         });
+--- a/alvr/dashboard/src/dashboard/components/new_version_popup.rs
++++ b/alvr/dashboard/src/dashboard/components/new_version_popup.rs
+@@ -35,11 +35,11 @@
+ 
+     pub fn ui(&self, context: &Context, shutdown_alvr_cb: impl Fn()) -> Option<CloseAction> {
+         let no_remind_button =
+-            ModalButton::Custom("Don't remind me again for this version".to_string());
++            ModalButton::Custom("不再提醒此版本".to_string());
+ 
+         let result = alvr_gui_common::modal(
+             context,
+-            "New ALVR version available",
++            "发现 ALVR 新版本",
+             Some(|ui: &mut Ui| {
+                 ui.horizontal(|ui| {
+                     ui.add_space(10.0);
+@@ -51,15 +51,15 @@
+                             ui.spacing_mut().item_spacing.x = 5.0;
+                             ui.style_mut().spacing.button_padding = egui::vec2(10.0, 4.0);
+ 
+-                            ui.heading("You can download this version using the launcher:");
++                            ui.heading("可通过启动器下载此版本：");
+ 
+                             if let Some(path) = &self.launcher_path {
+-                                if ui.button("Open Launcher").clicked()
++                                if ui.button("打开启动器").clicked()
+                                     && Command::new(path).spawn().is_ok()
+                                 {
+                                     shutdown_alvr_cb();
+                                 }
+-                            } else if ui.button("Download Launcher").clicked() {
++                            } else if ui.button("下载启动器").clicked() {
+                                 let base_url =
+                                     "https://github.com/alvr-org/ALVR/releases/latest/download/";
+                                 let file = if cfg!(windows) {
+@@ -76,7 +76,7 @@
+ 
+                         ui.label(&self.message);
+                         ui.hyperlink_to(
+-                            "Releases page",
++                            "发布页面",
+                             "https://github.com/alvr-org/ALVR/releases",
+                         );
+                     });
+--- a/alvr/dashboard/src/dashboard/components/notifications.rs
++++ b/alvr/dashboard/src/dashboard/components/notifications.rs
+@@ -15,36 +15,36 @@
+ use std::time::Instant;
+ 
+ const TIMEOUT: Duration = Duration::from_secs(5);
+-const NO_NOTIFICATIONS_MESSAGE: &str = "No new notifications";
++const NO_NOTIFICATIONS_MESSAGE: &str = "暂无新通知";
+ const NOTIFICATION_TIPS: &[&str] = &[
+     // The following tips are ordered roughtly in the order settings appear
+-    r#"If you started having crashes after changing some settings, reset ALVR by re-running "Run setup wizard" from the "Installation" tab and clicking "Reset settings"."#,
+-    r#"Some settings are hidden by default. Click the "Expand" button next to some settings to expand the submenus."#,
+-    r#"It's highly advisable to keep audio settings as default in ALVR and modify the default audio device in the taskbar tray."#,
+-    r#"Increasing "Video"->"Maximum buffering" may reduce stutters at the cost of more latency."#,
+-    r#"Sometimes switching between h264 and HEVC codecs is necessary on certain GPUs to fix crashing or fallback to software encoding."#,
+-    r#"If you're using an NVIDIA GPU, it's best to use high-bitrate H264; if you're using an AMD GPU, HEVC might look better."#,
+-    r#"If you experience "white snow" flickering, set "Presets"->"Resolution" to "Low" and disable "Video"->"Foveated encoding"."#,
+-    r#"Increasing "Video"->"Color correction"->"Sharpness" may improve the perceived image quality."#,
+-    r#"If you have problems syncing external controllers or trackers to ALVR tracking space, add one element to "Headset"->"Extra OpenVR properties", then set a custom "Tracking system name string"."#,
+-    r#"To change the visual appearance of controllers, set "Headset"->"Controllers"->"Emulation mode"."#,
+-    r#"ALVR supports custom button bindings! If you need help, please ask us on our Discord server."#,
+-    r#"ALVR supports hand tracking gestures ("Presets"->"Hand tracking interaction"->"ALVR bindings"). Check out wiki how to use them properly: https://github.com/alvr-org/ALVR/wiki/Hand-tracking-controller-bindings."#,
+-    r#"If hand tracking gestures are annoying, you can disable them in "Headset"->"Controllers"->"Hand tracking interaction". Alternatively, you can enable "Hand tracking interaction"->"Only touch"."#,
+-    r#"You can fine-tune the controllers' responsiveness with "Headset"->"Controllers"->"Prediction"."#,
+-    r#"If the visual controller/hand models do not match the physical controller's position, you can tweak the offset in "Headset"->"Controllers"->"Left controller position/rotation offset" (affects both controllers)."#,
+-    r#"When using external trackers or controllers, you should set both "Headset"->"Position/Rotation recentering mode" to "Disabled"."#,
+-    r#"You can enable tilt mode. Set "Headset"->"Position recentering mode" to "Local" and "Headset"->"Rotation recentering mode" to "Tilted"."#,
+-    r#"If you often experience image glitching, you can trade that with stutter frames using "Connection"->"Avoid video glitching"."#,
+-    r#"You can run custom commands/programs at headset connection/disconnection using "Connection"->"Enable on connect/disconnect script"."#,
+-    r#"In case you want to report a bug, to get a log file, enable "Extra"->"Logging"->"Log to disk". The log will be inside "session_log.txt"."#,
+-    r#"For hacking purposes, you can enable "Extra"->"Logging"->"Log tracking", "Log button presses" and "Log haptics". You can get the data using a websocket at ws://localhost:8082/api/events."#,
+-    r#"In case you want to report a bug and share your log, you should enable "Extra"->"Logging"->"Prefer backtrace"."#,
+-    r#"You can quickly cycle through tips like this one by toggling "Extra"->"Logging"->"Show notification tip"."#,
+-    r#"It's handy to enable "Extra"->"SteamVR Launcher"->"Open and close SteamVR automatically"."#,
+-    r#"If you want to share a video recording for reporting a bug, you can enable "Extra"->"Capture"->"Rolling video files" to limit the file size of the upload."#,
++    "如果更改设置后发生崩溃，请在“安装”中运行设置向导，并选择“重置设置”。",
++    "部分设置默认收起。点击“展开”按钮查看子菜单。",
++    "建议保持 ALVR 的默认音频设置，并在系统任务栏中调整默认音频设备。",
++    "提高“视频→最大缓冲”可减少卡顿，但会增加延迟。",
++    "某些显卡需要在 H264 和 HEVC 间切换，以避免崩溃或回退到软件编码。",
++    "NVIDIA 显卡可尝试较高码率的 H264；AMD 显卡可尝试 HEVC。",
++    "如果画面出现白色雪花，请尝试降低预设分辨率，并关闭视频注视点编码。",
++    "提高“视频→颜色校正→锐化”可改善视觉清晰度。",
++    "若外部控制器或追踪器与 ALVR 空间无法同步，可以在“头显→OpenVR 附加属性”中设置自定义追踪系统名称。",
++    "要更改控制器的外观，请设置“头显→控制器→模拟模式”。",
++    "ALVR 支持自定义按键绑定；如需帮助，请访问 Discord 社区。",
++    "ALVR 支持手部追踪手势（预设→手部追踪交互→ALVR 绑定）。详细说明：https://github.com/alvr-org/ALVR/wiki/Hand-tracking-controller-bindings",
++    "若不需要手部追踪手势，可在头显的控制器设置中关闭手部追踪交互，或启用仅触摸。",
++    "可通过“头显→控制器→预测”微调控制器响应速度。",
++    "如果手柄或手部模型的位置不准确，可调整左手柄的位置和旋转偏移（影响两个控制器）。",
++    "使用外部追踪器或控制器时，请根据需要调整重新居中模式。",
++    "要使用倾斜模式，请在头显的重新居中模式中选择倾斜。",
++    "若经常出现画面异常，可尝试在连接设置中启用避免画面闪烁，但可能增加卡顿。",
++    "可在连接设置中启用连接和断开时脚本，运行自定义命令或程序。",
++    "报告故障时，可启用“高级→日志记录→日志写入磁盘”，日志保存在 session_log.txt。",
++    "调试时可启用追踪、按键及触觉反馈日志，通过 ws://localhost:8082/api/events 获取数据。",
++    "报告故障并共享日志时，可以启用“高级→日志记录→优先显示回溯”。",
++    "切换“显示通知提示”可以快速查看下一条提示。",
++    "可启用“高级→SteamVR 启动器→自动启动和关闭 SteamVR”。",
++    "需要分享故障录像时，可启用循环视频文件来限制上传文件大小。",
+     // Miscellaneous
+-    r#"If your headset does not appear in the device list, it might be in a different subnet. Try "Add device manually" with IP shown from inside device."#,
++    "如果头显未出现在设备列表，可能位于不同子网。请使用头显显示的 IP 手动添加设备。",
+ ];
+ 
+ pub struct NotificationBar {
+@@ -75,7 +75,7 @@
+             if self.tip_message.is_none() {
+                 self.tip_message = NOTIFICATION_TIPS
+                     .choose(&mut rand::rng())
+-                    .map(|s| format!("Tip: {s}"));
++                    .map(|s| format!("提示：{s}"));
+             }
+         } else {
+             self.tip_message = None;
+@@ -141,10 +141,10 @@
+         bottom_bar.show(ui, |ui| {
+             ui.with_layout(Layout::right_to_left(alignment), |ui| {
+                 if !self.expanded {
+-                    if ui.small_button("Expand").clicked() {
++                    if ui.small_button("展开").clicked() {
+                         self.expanded = true;
+                     }
+-                } else if ui.button("Reduce").clicked() {
++                } else if ui.button("收起").clicked() {
+                     self.expanded = false;
+                 }
+                 ui.with_layout(Layout::left_to_right(alignment), |ui| {
+--- a/alvr/dashboard/src/dashboard/components/settings.rs
++++ b/alvr/dashboard/src/dashboard/components/settings.rs
+@@ -131,7 +131,7 @@
+                         ui.selectable_value(
+                             &mut self.selected_top_tab_id,
+                             "presets".into(),
+-                            RichText::new("Presets").raised().size(15.0),
++                            RichText::new("预设").raised().size(15.0),
+                         );
+                         for entry in &mut self.top_level_entries {
+                             ui.selectable_value(
+--- a/alvr/dashboard/src/dashboard/components/settings_controls/boolean.rs
++++ b/alvr/dashboard/src/dashboard/components/settings_controls/boolean.rs
+@@ -14,7 +14,7 @@
+ 
+ impl Control {
+     pub fn new(nesting_info: NestingInfo, default: bool) -> Self {
+-        let default_string = if default { "ON".into() } else { "OFF".into() };
++        let default_string = if default { "开启".into() } else { "关闭".into() };
+ 
+         Self {
+             nesting_info,
+--- a/alvr/dashboard/src/dashboard/components/settings_controls/choice.rs
++++ b/alvr/dashboard/src/dashboard/components/settings_controls/choice.rs
+@@ -10,6 +10,10 @@
+ use std::collections::HashMap;
+ 
+ fn get_display_name(id: &str, strings: &HashMap<String, String>) -> String {
++    if let Some(translated) = super::zh_cn::zh_label(id, strings.get("display_name").map_or(id, String::as_str)) {
++        return translated.to_owned();
++    }
++
+     strings.get("display_name").cloned().unwrap_or_else(|| {
+         let mut chars = id.chars();
+ 
+@@ -148,7 +152,7 @@
+                     self.variant_labels.len() + 1,
+                     |idx| {
+                         if idx == 0 {
+-                            "Preset not applied".into()
++                            "未应用预设".into()
+                         } else {
+                             self.variant_labels[idx - 1].display.clone()
+                         }
+--- a/alvr/dashboard/src/dashboard/components/settings_controls/collapsible.rs
++++ b/alvr/dashboard/src/dashboard/components/settings_controls/collapsible.rs
+@@ -13,8 +13,8 @@
+         unreachable!()
+     };
+ 
+-    if (*state_mut && ui.small_button("Expand").clicked())
+-        || (!*state_mut && ui.small_button("Collapse").clicked())
++    if (*state_mut && ui.small_button("展开").clicked())
++        || (!*state_mut && ui.small_button("折叠").clicked())
+     {
+         *state_mut = !*state_mut;
+         *request = super::get_single_value(
+--- a/alvr/dashboard/src/dashboard/components/settings_controls/dictionary.rs
++++ b/alvr/dashboard/src/dashboard/components/settings_controls/dictionary.rs
+@@ -72,7 +72,7 @@
+                     &mut request,
+                 );
+ 
+-                if reset::reset_button(ui, true, "default list").clicked() {
++                if reset::reset_button(ui, true, "默认列表").clicked() {
+                     request = get_content_request(&self.nesting_info, self.default.clone())
+                 }
+ 
+@@ -180,7 +180,7 @@
+             }
+ 
+             ui.label(" ");
+-            if ui.button("Add entry").clicked() {
++            if ui.button("添加条目").clicked() {
+                 let mut session_content =
+                     session_fragment["content"].as_array_mut().unwrap().clone();
+                 session_content.push(json::Value::Array(vec![
+--- a/alvr/dashboard/src/dashboard/components/settings_controls/mod.rs
++++ b/alvr/dashboard/src/dashboard/components/settings_controls/mod.rs
+@@ -1,3 +1,4 @@
++mod zh_cn;
+ pub mod array;
+ pub mod boolean;
+ pub mod choice;
+@@ -44,6 +45,10 @@
+ }
+ 
+ pub fn get_display_name(id: &str, strings: &HashMap<String, String>) -> String {
++    if let Some(translated) = zh_cn::zh_label(id, strings.get("display_name").map_or(id, String::as_str)) {
++        return translated.to_owned();
++    }
++
+     strings.get("display_name").cloned().unwrap_or_else(|| {
+         let mut chars = id.chars();
+         chars.next().unwrap().to_uppercase().collect::<String>()
+@@ -174,7 +179,7 @@
+             Self::Dictionary(control) => control.ui(ui, session_fragment, allow_inline),
+             Self::None => {
+                 grid_flow_inline(ui, allow_inline);
+-                ui.add_enabled_ui(false, |ui| ui.label("Unimplemented UI"));
++                ui.add_enabled_ui(false, |ui| ui.label("尚未实现此界面"));
+ 
+                 None
+             }
+--- a/alvr/dashboard/src/dashboard/components/settings_controls/optional.rs
++++ b/alvr/dashboard/src/dashboard/components/settings_controls/optional.rs
+@@ -17,9 +17,9 @@
+ impl Control {
+     pub fn new(nesting_info: NestingInfo, default_set: bool, schema_content: SchemaNode) -> Self {
+         let default_string = if default_set {
+-            "Set".into()
++            "设置".into()
+         } else {
+-            "Default".into()
++            "默认".into()
+         };
+ 
+         let control = {
+@@ -58,8 +58,8 @@
+         }
+ 
+         ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+-            if ui.selectable_value(set_mut, false, "Default").clicked()
+-                || ui.selectable_value(set_mut, true, "Set").clicked()
++            if ui.selectable_value(set_mut, false, "默认").clicked()
++                || ui.selectable_value(set_mut, true, "设置").clicked()
+             {
+                 request = get_request(&self.nesting_info, *set_mut);
+             }
+--- a/alvr/dashboard/src/dashboard/components/settings_controls/presets/builtin_schema.rs
++++ b/alvr/dashboard/src/dashboard/components/settings_controls/presets/builtin_schema.rs
+@@ -34,7 +34,7 @@
+         name: "Resolution".into(),
+         strings: [(
+             "help".into(),
+-            "Choosing too high resolution (commonly 'High (width: 5184)') may result in high latency or black screen.".into(),
++            "过高的分辨率（通常为高：5184）可能导致高延迟或黑屏。".into(),
+         )]
+         .into_iter()
+         .collect(),
+@@ -115,9 +115,7 @@
+         strings: [
+             (
+             "notice".into(),
+-            "AV1 encoding is only supported on RDNA3, Ada Lovelace, Intel ARC or newer GPUs (AMD RX 7xxx+ , NVIDIA RTX 40xx+, Intel ARC)
+-and on headsets that have XR2 Gen 2 onboard (Quest 3, Pico 4 Ultra).\n
+-H264 encoding is currently NOT supported on Intel ARC GPUs on Windows."
++            "AV1 编码需要 RDNA3、Ada Lovelace、Intel ARC 或更新的显卡，以及搭载 XR2 Gen 2 的头显（例如 Quest 3、Pico 4 Ultra）。\nWindows 上的 Intel ARC 显卡目前不支持 H264 编码。"
+                 .into(),
+             ),
+         ]
+@@ -147,7 +145,7 @@
+         name: "Encoder preset".into(),
+         strings: [(
+             "help".into(),
+-            "Selecting a quality too high may result in stuttering or still image!".into(),
++            "画质设置过高可能导致卡顿或画面停滞！".into(),
+         )]
+         .into_iter()
+         .collect(),
+@@ -186,10 +184,7 @@
+         name: "Foveation preset".into(),
+         strings: [(
+             "help".into(),
+-            "Foveation affects pixelation on the edges of \
+-            the screen and significantly reduces codec latency. 
+-It is not recommended to fully disable it, as it may cause \
+-shutterring and high encode/decode latency!"
++            "注视点编码会影响画面边缘像素密度，并显著降低编解码延迟。不建议完全禁用，否则可能导致卡顿或高延迟。"
+                 .into(),
+         )]
+         .into_iter()
+@@ -305,7 +300,7 @@
+         name: "Headset speaker".into(),
+         strings: [(
+             "notice".into(),
+-            "You can change the default audio device from the system taskbar tray (bottom right)"
++            "可在系统任务栏右下角修改默认音频设备。"
+                 .into(),
+         )]
+         .into_iter()
+--- a/alvr/dashboard/src/dashboard/components/settings_controls/reset.rs
++++ b/alvr/dashboard/src/dashboard/components/settings_controls/reset.rs
+@@ -12,7 +12,7 @@
+             enabled,
+             Button::new("⟲").min_size(egui::vec2(height, height)),
+         )
+-        .on_hover_text(format!("Reset to {default_str}"))
++        .on_hover_text(format!("重置为 {default_str}"))
+     })
+     .inner
+ }
+--- a/alvr/dashboard/src/dashboard/components/settings_controls/section.rs
++++ b/alvr/dashboard/src/dashboard/components/settings_controls/section.rs
+@@ -128,7 +128,7 @@
+                     if entry.real_time_flag {
+                         // The emoji is blue but it will be green in the UI
+                         ui.colored_label(OK_GREEN, "🔵").on_hover_text_at_pointer(
+-                            "This setting can be changed in real-time during streaming!",
++                            "此设置可在串流期间实时修改！",
+                         );
+                     }
+                 });
+--- a/alvr/dashboard/src/dashboard/components/settings_controls/switch.rs
++++ b/alvr/dashboard/src/dashboard/components/settings_controls/switch.rs
+@@ -21,9 +21,9 @@
+         schema_content: SchemaNode,
+     ) -> Self {
+         let default_string = if default_enabled {
+-            "ON".into()
++            "开启".into()
+         } else {
+-            "OFF".into()
++            "关闭".into()
+         };
+ 
+         let control = {
+--- a/alvr/dashboard/src/dashboard/components/settings_controls/vector.rs
++++ b/alvr/dashboard/src/dashboard/components/settings_controls/vector.rs
+@@ -57,7 +57,7 @@
+                     &mut request,
+                 );
+ 
+-                if reset::reset_button(ui, true, "default list").clicked() {
++                if reset::reset_button(ui, true, "默认列表").clicked() {
+                     request = get_content_request(&self.nesting_info, self.default.clone())
+                 }
+ 
+@@ -126,7 +126,7 @@
+             }
+ 
+             ui.label(" ");
+-            if ui.button("Add element").clicked() {
++            if ui.button("添加元素").clicked() {
+                 let mut session_content =
+                     session_fragment["content"].as_array_mut().unwrap().clone();
+                 session_content.push(session_fragment["element"].clone());
+--- /dev/null
++++ b/alvr/dashboard/src/dashboard/components/settings_controls/zh_cn.rs
+@@ -0,0 +1,347 @@
++// Display-only localization: IDs, JSON paths and preset values remain unchanged.
++pub(super) fn zh_label(id: &str, display: &str) -> Option<&'static str> {
++    fn lookup(key: &str) -> Option<&'static str> {
++        Some(match key {
++            "video" => "视频",
++            "audio" => "音频",
++            "headset" => "头显",
++            "connection" => "连接",
++            "extra" => "高级",
++            "key" => "键",
++            "value" => "值",
++            "width" => "宽度",
++            "height" => "高度",
++            "quality_preset" => "质量预设",
++            "tuning_preset" => "调优预设",
++            "multi_pass" => "多遍编码",
++            "adaptive_quantization_mode" => "自适应量化模式",
++            "low_delay_key_frame_scale" => "低延迟关键帧比例",
++            "refresh_rate" => "刷新率",
++            "enable_intra_refresh" => "启用帧内刷新",
++            "intra_refresh_period" => "帧内刷新周期",
++            "intra_refresh_count" => "帧内刷新次数",
++            "max_num_ref_frames" => "最大参考帧数",
++            "gop_length" => "GOP 长度",
++            "p_frame_strategy" => "P 帧策略",
++            "rate_control_mode" => "码率控制模式",
++            "rc_buffer_size" => "码率控制缓冲区大小",
++            "rc_initial_delay" => "码率控制初始延迟",
++            "rc_max_bitrate" => "最大码率",
++            "rc_average_bitrate" => "平均码率",
++            "enable_weighted_prediction" => "启用加权预测",
++            "enable_hmqb" => "启用高速运动画质增强",
++            "use_preproc" => "使用预处理",
++            "preproc_sigma" => "预处理 Sigma",
++            "preproc_tor" => "预处理 TOR",
++            "enable_pre_analysis" => "启用预分析",
++            "force_software_encoding" => "强制软件编码",
++            "thread_count" => "编码线程数",
++            "enable" => "启用",
++            "force_hdr_srgb_correction" => "强制 HDR sRGB 校正",
++            "clamp_hdr_extended_range" => "限制 HDR 扩展范围",
++            "enable_vbaq" => "启用 VBAQ/CAQ",
++            "h264_profile" => "H264 配置档",
++            "entropy_coding" => "熵编码",
++            "filler_data" => "填充数据",
++            "use_10bit" => "10 位编码",
++            "encoding_gamma" => "编码伽马",
++            "hdr" => "HDR",
++            "nvenc" => "NVENC",
++            "amf" => "AMF",
++            "software" => "软件（CPU）编码",
++            "ty" => "类型",
++            "max_saturation_multiplier" => "最大饱和系数",
++            "max_decoder_latency_ms" => "最大解码延迟",
++            "latency_overstep_frames" => "延迟超限帧数",
++            "latency_overstep_multiplier" => "延迟超限系数",
++            "saturation_multiplier" => "饱和系数",
++            "max_throughput_mbps" => "最大吞吐量",
++            "min_throughput_mbps" => "最小吞吐量",
++            "max_network_latency_ms" => "最大网络延迟",
++            "encoder_latency_limiter" => "编码延迟限制",
++            "decoder_latency_limiter" => "解码延迟限制",
++            "framerate_reset_threshold_multiplier" => "帧率重置阈值系数",
++            "mode" => "模式",
++            "adapt_to_framerate" => "自适应帧率",
++            "history_size" => "历史记录大小",
++            "image_corruption_fix" => "画面损坏修复",
++            "vertical_offset_deg" => "垂直偏移",
++            "force_enable" => "强制启用",
++            "center_size" => "中心区域大小",
++            "center_shift" => "中心偏移",
++            "edge_ratio" => "边缘压缩比例",
++            "brightness" => "亮度",
++            "contrast" => "对比度",
++            "saturation" => "饱和度",
++            "gamma" => "伽马",
++            "sharpening" => "锐化",
++            "red" => "红色",
++            "green" => "绿色",
++            "blue" => "蓝色",
++            "distance_threshold" => "距离阈值",
++            "feathering" => "边缘羽化",
++            "hue_start_max_deg" => "色相起始最大值",
++            "hue_start_min_deg" => "色相起始最小值",
++            "hue_end_min_deg" => "色相结束最小值",
++            "hue_end_max_deg" => "色相结束最大值",
++            "saturation_start_max" => "饱和度起始最大值",
++            "saturation_start_min" => "饱和度起始最小值",
++            "saturation_end_min" => "饱和度结束最小值",
++            "saturation_end_max" => "饱和度结束最大值",
++            "value_start_max" => "明度起始最大值",
++            "value_start_min" => "明度起始最小值",
++            "value_end_min" => "明度结束最小值",
++            "value_end_max" => "明度结束最大值",
++            "premultiplied_alpha" => "预乘 Alpha",
++            "threshold" => "阈值",
++            "super_sampling" => "超采样",
++            "edge_direction" => "边缘方向",
++            "edge_threshold" => "边缘阈值",
++            "edge_sharpness" => "边缘锐度",
++            "upscale_factor" => "放大倍率",
++            "passthrough" => "透视",
++            "bitrate" => "码率",
++            "preferred_codec" => "首选编解码器",
++            "foveated_encoding" => "注视点编码",
++            "color_correction" => "颜色校正",
++            "max_buffering_frames" => "最大缓冲帧数",
++            "buffering_history_weight" => "缓冲历史权重",
++            "enforce_server_frame_pacing" => "强制服务端帧同步",
++            "encoder_config" => "编码器配置",
++            "force_software_decoder" => "强制软件解码",
++            "mediacodec_extra_options" => "MediaCodec 附加选项",
++            "transcoding_view_resolution" => "转码画面分辨率",
++            "emulated_headset_view_resolution" => "模拟头显画面分辨率",
++            "preferred_fps" => "首选帧率",
++            "adapter_index" => "显卡索引",
++            "clientside_foveation" => "客户端注视点渲染",
++            "clientside_post_processing" => "客户端后处理",
++            "upscaling" => "超分辨率",
++            "average_buffering_ms" => "平均缓冲",
++            "batch_ms" => "批处理时长",
++            "device" => "设备",
++            "mute_when_streaming" => "串流时静音桌面音频",
++            "buffering" => "缓冲",
++            "sink" => "输出目标",
++            "source" => "输入源",
++            "devices" => "设备",
++            "game_audio" => "游戏音频",
++            "microphone" => "麦克风",
++            "serial_number" => "序列号",
++            "cpu" => "CPU",
++            "gpu" => "GPU",
++            "social_presence" => "社交平台数据输出",
++            "eye_tracked_foveated_encoding" => "眼动追踪注视点编码",
++            "sources" => "数据源",
++            "prefer_full_body" => "优先全身追踪",
++            "prefer_high_fidelity" => "优先高精度",
++            "high_accuracy" => "高精度",
++            "prompt_calibration_on_start" => "启动时提示校准",
++            "tracked" => "启用追踪",
++            "host" => "主机",
++            "port" => "端口",
++            "publish" => "发布数据",
++            "orientation_correction" => "方向校正",
++            "button_set" => "按键集合",
++            "deviation" => "偏差",
++            "off" => "关闭",
++            "on" => "开启",
++            "min" => "最小值",
++            "max" => "最大值",
++            "destination" => "目标",
++            "mapping_type" => "映射类型",
++            "binary_conditions" => "二值条件",
++            "click_threshold" => "点击阈值",
++            "touch_threshold" => "触摸阈值",
++            "force_threshold" => "力度阈值",
++            "only_touch" => "仅触摸",
++            "pinch_touch_distance" => "捏合触摸距离",
++            "pinch_trigger_distance" => "捏合触发距离",
++            "curl_touch_distance" => "弯曲触摸距离",
++            "curl_trigger_distance" => "弯曲触发距离",
++            "joystick_deadzone" => "摇杆死区",
++            "joystick_offset_horizontal" => "摇杆水平偏移",
++            "joystick_offset_vertical" => "摇杆垂直偏移",
++            "joystick_range" => "摇杆范围",
++            "activation_delay" => "激活延迟",
++            "deactivation_delay" => "停用延迟",
++            "repeat_delay" => "重复延迟",
++            "intensity_multiplier" => "强度系数",
++            "amplitude_curve" => "振幅曲线",
++            "min_duration_s" => "最短时长",
++            "steamvr_input_2_0" => "SteamVR 输入 2.0",
++            "predict" => "预测",
++            "hand_skeleton" => "手部骨骼",
++            "hand_tracking_interaction" => "手部追踪交互",
++            "steamvr_pipeline_frames" => "SteamVR 预测帧数",
++            "haptics" => "触觉反馈",
++            "emulation_mode" => "模拟模式",
++            "extra_openvr_props" => "OpenVR 附加属性",
++            "linear_velocity_cutoff" => "线速度截止阈值",
++            "angular_velocity_cutoff" => "角速度截止阈值",
++            "left_controller_position_offset" => "左手柄位置偏移",
++            "left_controller_rotation_offset" => "左手柄旋转偏移",
++            "left_hand_tracking_position_offset" => "左手追踪位置偏移",
++            "left_hand_tracking_rotation_offset" => "左手追踪旋转偏移",
++            "button_mappings" => "按键映射",
++            "button_mapping_config" => "按键映射配置",
++            "view_height" => "视图高度",
++            "enabled" => "已启用",
++            "detached_controllers_steamvr_sink" => "将未握持手柄映射为 SteamVR 追踪器",
++            "recentering_mode" => "重新居中模式",
++            "controllers" => "控制器",
++            "performance_level" => "性能等级",
++            "tracking_ref_only" => "仅作为追踪参考",
++            "enable_vive_tracker_proxy" => "启用 Vive 追踪器代理",
++            "face_tracking" => "面部及眼动追踪",
++            "multimodal_tracking" => "多模态追踪",
++            "body_tracking" => "身体追踪",
++            "vmc" => "VMC",
++            "max_prediction_ms" => "最大预测时长",
++            "tracking" => "追踪",
++            "statistics" => "统计",
++            "auto_trust_clients" => "自动信任客户端",
++            "send_size_bytes" => "发送缓冲区大小",
++            "recv_size_bytes" => "接收缓冲区大小",
++            "boot_delay" => "启动延迟",
++            "preferred_stream_transports" => "首选传输协议",
++            "client_discovery" => "客户端发现",
++            "wired_client_type" => "有线客户端类型",
++            "wired_client_autolaunch" => "自动启动有线客户端",
++            "enable_on_connect_script" => "启用连接时脚本",
++            "enable_on_disconnect_script" => "启用断开时脚本",
++            "allow_untrusted_http" => "允许不受信任的 HTTP",
++            "allow_remote_dashboard" => "允许远程访问控制面板",
++            "avoid_video_glitching" => "避免画面闪烁",
++            "packet_size" => "数据包大小",
++            "web_server_port" => "Web 服务端口",
++            "osc_local_port" => "本地 OSC 端口",
++            "server_buffer_config" => "服务端缓冲配置",
++            "client_buffer_config" => "客户端缓冲配置",
++            "max_queued_server_video_frames" => "服务端最大视频排队帧数",
++            "statistics_history_size" => "统计历史大小",
++            "minimum_idr_interval_ms" => "最短 IDR 间隔",
++            "dscp" => "DSCP（数据包优先级提示）",
++            "class" => "类别",
++            "drop_probability" => "丢弃概率",
++            "hide_spammy_events" => "隐藏频繁事件",
++            "show_notification_tip" => "显示通知提示",
++            "prefer_backtrace" => "优先显示回溯",
++            "notification_level" => "通知级别",
++            "client_log_report_level" => "客户端日志报告级别",
++            "show_raw_events" => "显示原始事件",
++            "log_to_disk" => "日志写入磁盘",
++            "log_tracking" => "记录追踪数据",
++            "log_button_presses" => "记录按键",
++            "log_haptics" => "记录触觉反馈",
++            "debug_groups" => "调试分组",
++            "open_close_steamvr_with_dashboard" => "自动启动和关闭 SteamVR",
++            "direct_launch" => "直接启动",
++            "duration_s" => "持续时长",
++            "startup_video_recording" => "连接时开始录制",
++            "rolling_video_files" => "循环视频文件",
++            "capture_frame_dir" => "捕获帧目录",
++            "linux_async_compute" => "Linux 异步计算",
++            "linux_async_reprojection" => "Linux 异步重投影",
++            "hide_while_version" => "此版本不提醒",
++            "steamvr_launcher" => "SteamVR 启动器",
++            "capture" => "捕获",
++            "logging" => "日志记录",
++            "patches" => "补丁",
++            "velocities_multiplier" => "速度系数",
++            "open_setup_wizard" => "打开设置向导",
++            "new_version_popup" => "新版本弹窗",
++            "Resolution" => "分辨率",
++            "Preferred framerate" => "首选帧率",
++            "Codec preset" => "编解码器预设",
++            "Encoder preset" => "编码器预设",
++            "Foveation preset" => "注视点编码预设",
++            "Headset speaker" => "头显扬声器",
++            "Headset microphone" => "头显麦克风",
++            "Hand tracking interaction" => "手部追踪交互",
++            "Eye and face tracking" => "眼动与面部追踪",
++            "Very Low (width: 3072)" => "极低（宽度：3072）",
++            "Low (width: 3712)" => "低（宽度：3712）",
++            "Medium (width: 4288)" => "中（宽度：4288）",
++            "High (width: 5184)" => "高（宽度：5184）",
++            "Ultra (width: 5632)" => "超高（宽度：5632）",
++            "Extreme (width: 6080)" => "极高（宽度：6080）",
++            "Speed" => "速度优先",
++            "Balanced" => "均衡",
++            "Quality" => "质量优先",
++            "Light" => "轻度",
++            "Medium" => "中",
++            "High" => "高",
++            "Low" => "低",
++            "Disabled" => "禁用",
++            "Enabled" => "启用",
++            "System Default" => "系统默认",
++            "Automatic" => "自动",
++            "ALVR bindings" => "ALVR 绑定",
++            "Default" => "默认",
++            "Custom" => "自定义",
++            "Static" => "静态",
++            "Dynamic" => "动态",
++            "Absolute" => "绝对值",
++            "Scale" => "缩放比例",
++            "Adaptive" => "自适应",
++            "ConstantMbps" => "固定码率",
++            "Constant" => "固定",
++            "None" => "无",
++            "Main" => "主配置档",
++            "Baseline" => "基线配置档",
++            "HighQuality" => "高质量",
++            "LowLatency" => "低延迟",
++            "UltraLowLatency" => "超低延迟",
++            "Lossless" => "无损",
++            "FullResolution" => "全分辨率",
++            "QuarterResolution" => "四分之一分辨率",
++            "PowerSavings" => "省电",
++            "SustainedLow" => "持续低性能",
++            "SustainedHigh" => "持续高性能",
++            "Boost" => "增强",
++            "PreferFullFaceTracking" => "优先完整面部追踪",
++            "PreferEyeTracking" => "优先眼动追踪",
++            "FakeViveTracker" => "虚拟 Vive 追踪器",
++            "BodyTracking" => "身体追踪",
++            "ObjectTracking" => "物体追踪",
++            "Passthrough" => "直通",
++            "Remap" => "重新映射",
++            "Local" => "本地",
++            "LocalFloor" => "本地地面",
++            "Tilted" => "倾斜",
++            "Stage" => "舞台空间",
++            "Store" => "应用商店",
++            "Github" => "GitHub",
++            "Info" => "信息",
++            "Warning" => "警告",
++            "Error" => "错误",
++            "Debug" => "调试",
++            "Trace" => "跟踪",
++            "ByName" => "按名称",
++            "ByIndex" => "按索引",
++            "Max" => "最大",
++            "Min" => "最小",
++            "ClassSelector" => "类别选择",
++            "AssuredForwarding" => "保证转发",
++            "ExpeditedForwarding" => "加速转发",
++            "Normal" => "普通",
++            "Auto" => "自动",
++            "Off" => "关闭",
++            "On" => "开启",
++            "1/4 resolution" => "四分之一分辨率",
++            "Power Saving" => "省电",
++            "Sustained Low" => "持续低性能",
++            "Sustained High" => "持续高性能",
++            "By name (substring)" => "按名称（子字符串）",
++            "By index" => "按索引",
++            "RGB Chroma Key" => "RGB 色键",
++            "HSV Chroma Key" => "HSV 色键",
++            "H264" => "H264",
++            "HEVC" => "HEVC",
++            "AV1" => "AV1",
++            _ => return None,
++        })
++    }
++    lookup(id).or_else(|| lookup(display))
++}
+--- a/alvr/dashboard/src/dashboard/components/setup_wizard.rs
++++ b/alvr/dashboard/src/dashboard/components/setup_wizard.rs
+@@ -72,7 +72,7 @@
+             ui.add_space(60.0);
+             ui.vertical(|ui| {
+                 ui.add_space(30.0);
+-                ui.heading(RichText::new("Welcome to ALVR").size(30.0));
++                ui.heading(RichText::new("欢迎使用 ALVR").size(30.0));
+                 ui.add_space(5.0);
+             });
+             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+@@ -86,16 +86,16 @@
+         match &self.page {
+             Page::Welcome => page_content(
+                 ui,
+-                "This setup wizard will help you setup ALVR.",
++                "此向导将帮助您配置 ALVR。",
+                 "",
+                 |_| (),
+             ),
+             Page::ResetSettings => page_content(
+                 ui,
+-                "Reset settings",
+-                "It is recommended to reset your settings everytime you update ALVR.",
++                "重置设置",
++                "建议每次更新 ALVR 后重置设置。",
+                 |ui| {
+-                    if ui.button("Reset settings").clicked() {
++                    if ui.button("重置设置").clicked() {
+                         request = Some(SetupWizardRequest::ServerRequest(
+                             ServerRequest::UpdateSession(Box::default()),
+                         ));
+@@ -104,25 +104,24 @@
+             ),
+             Page::HardwareRequirements => page_content(
+                 ui,
+-                "Hardware requirements",
+-                r"ALVR requires a dedicated and recent graphics card. Low-end Intel integrated graphics may fail to work.
+-Make sure you have at least one output audio device.",
++                "硬件要求",
++                "ALVR 需要较新的独立显卡。低端 Intel 集成显卡可能无法正常工作。请确保至少有一个音频输出设备。",
+                 |_| (),
+             ),
+             Page::SoftwareRequirements => page_content(
+                 ui,
+-                "Software requirements",
++                "软件要求",
+                 if cfg!(windows) {
+-                    r"To stream the headset microphone on Windows you need to install Virtual Audio Cable, VB-Cable, Voicemeeter"
++                    r"在 Windows 上串流头显麦克风需要安装 Virtual Audio Cable、VB-Cable 或 Voicemeeter。"
+                 } else if cfg!(target_os = "linux") {
+-                    r"You need the PipeWire (0.3.49+ version) audio system to be able to stream audio and use microphone."
++                    r"需要 PipeWire（0.3.49 及以上版本）才能串流音频和使用麦克风。"
+                 } else {
+-                    r"Unsupported OS"
++                    r"不支持的操作系统"
+                 },
+                 #[allow(unused_variables)]
+                 |ui| {
+                     #[cfg(windows)]
+-                    if ui.button("Download Virtual Audio Cable (Lite)").clicked() {
++                    if ui.button("下载 Virtual Audio Cable（精简版）").clicked() {
+                         ui.ctx().open_url(eframe::egui::OpenUrl::same_tab(
+                             "https://software.muzychenko.net/freeware/vac470lite.zip",
+                         ));
+@@ -131,11 +130,10 @@
+             ),
+             Page::Firewall => page_content(
+                 ui,
+-                "Firewall",
+-                r"To communicate with the headset, some firewall rules need to be set.
+-This requires administrator rights!",
++                "防火墙",
++                "与头显通信需要设置防火墙规则。此操作需要管理员权限！",
+                 |ui| {
+-                    if ui.button("Add firewall rules").clicked() {
++                    if ui.button("添加防火墙规则").clicked() {
+                         request = Some(SetupWizardRequest::ServerRequest(
+                             ServerRequest::AddFirewallRules,
+                         ));
+@@ -144,14 +142,14 @@
+             ),
+             Page::Recommendations => page_content(
+                 ui,
+-                "Recommendations",
+-                r"ALVR supports multiple types of PC hardware and headsets but not all might work correctly with default settings. Please try tweaking different settings like resolution, bitrate, encoder and others if your ALVR experience is not optimal.",
++                "建议",
++                r"ALVR 支持多种电脑硬件和头显，但默认设置未必适合所有设备。如果串流体验不佳，请尝试调整分辨率、码率和编码器等设置。",
+                 |_| (),
+             ),
+             Page::Finished => page_content(
+                 ui,
+-                "Finished",
+-                r#"You can always restart this setup wizard from the "Installation" tab on the left."#,
++                "已完成",
++                "您可以随时从左侧的“安装”选项卡重新运行设置向导。",
+                 |_| (),
+             ),
+         };
+@@ -161,14 +159,14 @@
+             ui.horizontal(|ui| {
+                 ui.add_space(15.0);
+                 if self.page == Page::Finished {
+-                    if ui.button("Finish").clicked() {
++                    if ui.button("完成").clicked() {
+                         request = Some(SetupWizardRequest::Close { finished: true });
+                     }
+-                } else if ui.button("Next").clicked() {
++                } else if ui.button("下一步").clicked() {
+                     self.page = index_to_page(self.page as usize + 1);
+                 }
+                 if ui
+-                    .add_visible(self.page != Page::Welcome, Button::new("Back"))
++                    .add_visible(self.page != Page::Welcome, Button::new("上一步"))
+                     .clicked()
+                 {
+                     self.page = index_to_page(self.page as usize - 1);
+--- a/alvr/dashboard/src/dashboard/components/statistics.rs
++++ b/alvr/dashboard/src/dashboard/components/statistics.rs
+@@ -134,7 +134,7 @@
+         self.draw_graph(
+             ui,
+             available_width,
+-            "Latency",
++            "延迟",
+             0.0..=(data.quantile(UPPER_QUANTILE) * 1.2) as f32 * 1000.0,
+             |painter, to_screen_trans| {
+                 for (i, stats) in self.history.iter().enumerate() {
+@@ -180,31 +180,31 @@
+ 
+                     label(
+                         ui,
+-                        "Motion to Photon Latency",
++                        "动作到画面延迟",
+                         stats.total_pipeline_latency_s,
+                         theme::FG,
+                     );
+-                    label(ui, "ALVR Latency", transmission_total_latency_s, theme::FG);
++                    label(ui, "ALVR 延迟", transmission_total_latency_s, theme::FG);
+                     label(
+                         ui,
+-                        "Client System (not ALVR latency)",
++                        "客户端系统（非 ALVR 延迟）",
+                         stats.vsync_queue_s,
+                         RENDER_EXTERNAL_LABEL,
+                     );
+                     label(
+                         ui,
+-                        "Client App Compositor",
++                        "客户端应用合成",
+                         stats.client_compositor_s,
+                         RENDER,
+                     );
+-                    label(ui, "Frame Buffering", stats.decoder_queue_s, IDLE);
+-                    label(ui, "Decode", stats.decoder_s, TRANSCODE);
+-                    label(ui, "Network", stats.network_s, NETWORK);
+-                    label(ui, "Encode", stats.encoder_s, TRANSCODE);
+-                    label(ui, "Streamer Compositor", stats.server_compositor_s, RENDER);
++                    label(ui, "帧缓冲", stats.decoder_queue_s, IDLE);
++                    label(ui, "解码", stats.decoder_s, TRANSCODE);
++                    label(ui, "网络", stats.network_s, NETWORK);
++                    label(ui, "编码", stats.encoder_s, TRANSCODE);
++                    label(ui, "串流端合成", stats.server_compositor_s, RENDER);
+                     label(
+                         ui,
+-                        "Game Render (not ALVR latency)",
++                        "游戏渲染（非 ALVR 延迟）",
+                         stats.game_time_s,
+                         RENDER_EXTERNAL_LABEL,
+                     );
+@@ -231,7 +231,7 @@
+         self.draw_graph(
+             ui,
+             available_width,
+-            "Framerate",
++            "帧率",
+             min as f32..=max as f32,
+             |painter, to_screen_trans| {
+                 let (server_fps_points, client_fps_points) = (0..GRAPH_HISTORY_SIZE)
+@@ -254,8 +254,8 @@
+                         ui.end_row();
+                     }
+ 
+-                    label(ui, "Server FPS", stats.server_fps, graph_colors::SERVER_FPS);
+-                    label(ui, "Client FPS", stats.client_fps, graph_colors::CLIENT_FPS);
++                    label(ui, "服务端帧率", stats.server_fps, graph_colors::SERVER_FPS);
++                    label(ui, "客户端帧率", stats.client_fps, graph_colors::CLIENT_FPS);
+                 });
+             },
+         );
+@@ -272,7 +272,7 @@
+         self.draw_graph(
+             ui,
+             available_width,
+-            "Bitrate and Throughput",
++            "码率与吞吐量",
+             0.0..=(data.quantile(UPPER_QUANTILE) * 1.2) as f32 / 1e6,
+             |painter, to_screen_trans| {
+                 let mut scaled_calculated = Vec::with_capacity(GRAPH_HISTORY_SIZE);
+@@ -370,62 +370,62 @@
+ 
+                     maybe_label(
+                         ui,
+-                        "Initial calculated throughput",
++                        "初始计算吞吐量",
+                         td.scaled_calculated_throughput_bps,
+                         graph_colors::INITIAL_CALCULATED_THROUGHPUT,
+                     );
+                     maybe_label(
+                         ui,
+-                        "Encoder latency limiter",
++                        "编码延迟限制",
+                         td.encoder_latency_limiter_bps,
+                         graph_colors::ENCODER_DECODER_LATENCY_LIMITER,
+                     );
+                     maybe_label(
+                         ui,
+-                        "Network latency limiter",
++                        "网络延迟限制",
+                         td.network_latency_limiter_bps,
+                         graph_colors::NETWORK_LATENCY_LIMITER,
+                     );
+                     maybe_label(
+                         ui,
+-                        "Decoder latency limiter",
++                        "解码延迟限制",
+                         td.decoder_latency_limiter_bps
+                             .filter(|l| *l < stats.throughput_bps),
+                         graph_colors::ENCODER_DECODER_LATENCY_LIMITER,
+                     );
+                     maybe_label(
+                         ui,
+-                        "Manual max throughput",
++                        "手动最大吞吐量",
+                         td.manual_max_throughput_bps,
+                         graph_colors::MIN_MAX_LATENCY_THROUGHPUT,
+                     );
+                     maybe_label(
+                         ui,
+-                        "Manual min throughput",
++                        "手动最小吞吐量",
+                         td.manual_min_throughput_bps,
+                         graph_colors::MIN_MAX_LATENCY_THROUGHPUT,
+                     );
+                     maybe_label(
+                         ui,
+-                        "Requested bitrate",
++                        "请求码率",
+                         Some(td.requested_bitrate_bps),
+                         graph_colors::REQUESTED_BITRATE,
+                     );
+                     maybe_label(
+                         ui,
+-                        "Recorded throughput",
++                        "记录吞吐量",
+                         Some(stats.throughput_bps),
+                         graph_colors::RECORDED_THROUGHPUT,
+                     );
+                     maybe_label(
+                         ui,
+-                        "Recorded bitrate",
++                        "记录码率",
+                         Some(stats.bitrate_bps),
+                         graph_colors::RECORDED_BITRATE,
+                     );
+                 });
+ 
+-                ui.small("Note: throughput is the peak bitrate, packet_size/network_latency.");
++                ui.small("注意：吞吐量为峰值码率，即数据包大小除以网络延迟。");
+             },
+         )
+     }
+@@ -434,37 +434,37 @@
+         ui.add_space(10.0);
+ 
+         ui.columns(2, |ui| {
+-            ui[0].label("Total packets:");
++            ui[0].label("总数据包：");
+             ui[1].label(format!(
+-                "{} packets ({} packets/s)",
++                "{} 个包（{} 包/秒）",
+                 statistics.video_packets_total, statistics.video_packets_per_sec
+             ));
+ 
+-            ui[0].label("Total sent:");
++            ui[0].label("总发送量：");
+             ui[1].label(format!("{} MB", statistics.video_mbytes_total));
+ 
+-            ui[0].label("Bitrate:");
++            ui[0].label("码率：");
+             ui[1].label(format!("{:.1} Mbps", statistics.video_mbits_per_sec));
+ 
+-            ui[0].label("Total latency:");
++            ui[0].label("总延迟：");
+             ui[1].label(format!("{:.0} ms", statistics.total_latency_ms));
+ 
+-            ui[0].label("Encoder latency:");
++            ui[0].label("编码延迟：");
+             ui[1].label(format!("{:.2} ms", statistics.encode_latency_ms));
+ 
+-            ui[0].label("Transport latency:");
++            ui[0].label("传输延迟：");
+             ui[1].label(format!("{:.2} ms", statistics.network_latency_ms));
+ 
+-            ui[0].label("Decoder latency:");
++            ui[0].label("解码延迟：");
+             ui[1].label(format!("{:.2} ms", statistics.decode_latency_ms));
+ 
+-            ui[0].label("Client FPS:");
++            ui[0].label("客户端帧率：");
+             ui[1].label(format!("{} FPS", statistics.client_fps));
+ 
+-            ui[0].label("Streamer FPS:");
++            ui[0].label("串流端帧率：");
+             ui[1].label(format!("{} FPS", statistics.server_fps));
+ 
+-            ui[0].label("Headset battery");
++            ui[0].label("头显电量");
+             ui[1].label(format!(
+                 "{}% ({})",
+                 statistics.battery_hmd,
+--- a/alvr/dashboard/src/dashboard/mod.rs
++++ b/alvr/dashboard/src/dashboard/mod.rs
+@@ -89,14 +89,14 @@
+             server_restarting_condvar: Arc::new(Condvar::new()),
+             selected_tab: Tab::Devices,
+             tab_labels: [
+-                (Tab::Devices, "🔌  Devices"),
+-                (Tab::Statistics, "📈  Statistics"),
+-                (Tab::Settings, "🔧  Settings"),
++                (Tab::Devices, "🔌  设备"),
++                (Tab::Statistics, "📈  统计"),
++                (Tab::Settings, "🔧  设置"),
+                 #[cfg(not(target_arch = "wasm32"))]
+-                (Tab::Installation, "💾  Installation"),
+-                (Tab::Logs, "📝  Logs"),
+-                (Tab::Debug, "🐞  Debug"),
+-                (Tab::About, "ℹ  About"),
++                (Tab::Installation, "💾  安装"),
++                (Tab::Logs, "📝  日志"),
++                (Tab::Debug, "🐞  调试"),
++                (Tab::About, "ℹ  关于"),
+             ]
+             .into_iter()
+             .collect(),
+@@ -199,7 +199,7 @@
+                 // todo: find a way to center both vertically and horizontally
+                 ui.vertical_centered(|ui| {
+                     ui.add_space(100.0);
+-                    ui.heading(RichText::new("SteamVR is restarting").size(30.0));
++                    ui.heading(RichText::new("SteamVR 正在重启").size(30.0));
+                 });
+             });
+ 
+@@ -262,10 +262,10 @@
+                             ui.add_space(5.0);
+ 
+                             if connected_to_server {
+-                                if ui.button("Restart SteamVR").clicked() {
++                                if ui.button("重启 SteamVR").clicked() {
+                                     self.restart_steamvr(&mut requests);
+                                 }
+-                            } else if ui.button("Launch SteamVR").clicked() {
++                            } else if ui.button("启动 SteamVR").clicked() {
+                                 crate::steamvr_launcher::LAUNCHER.lock().launch_steamvr();
+                             }
+ 
+@@ -278,9 +278,9 @@
+                                     |ui| {
+                                         ui.label(
+                                             if connected_to_server {
+-                                                RichText::new("Connected").color(theme::OK_GREEN)
++                                                RichText::new("已连接").color(theme::OK_GREEN)
+                                             } else {
+-                                                RichText::new("Disconnected").color(theme::KO_RED)
++                                                RichText::new("未连接").color(theme::KO_RED)
+                                             }
+                                             .size(13.0),
+                                         )
+--- a/alvr/dashboard/src/main.rs
++++ b/alvr/dashboard/src/main.rs
+@@ -85,7 +85,7 @@
+     }
+ 
+     eframe::run_native(
+-        &format!("ALVR Dashboard (streamer v{})", *ALVR_VERSION),
++        &format!("ALVR 控制面板（串流服务端 v{}）", *ALVR_VERSION),
+         NativeOptions {
+             viewport: ViewportBuilder::default()
+                 .with_app_id("alvr.dashboard")
+--- a/alvr/gui_common/src/basic_components/modal.rs
++++ b/alvr/gui_common/src/basic_components/modal.rs
+@@ -12,9 +12,9 @@
+ impl Display for ModalButton {
+     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+         match self {
+-            ModalButton::Ok => write!(f, "OK"),
+-            ModalButton::Cancel => write!(f, "Cancel"),
+-            ModalButton::Close => write!(f, "Close"),
++            ModalButton::Ok => write!(f, "确定"),
++            ModalButton::Cancel => write!(f, "取消"),
++            ModalButton::Close => write!(f, "关闭"),
+             ModalButton::Custom(text) => write!(f, "{text}"),
+         }
+     }
+--- a/alvr/gui_common/src/theme.rs
++++ b/alvr/gui_common/src/theme.rs
+@@ -53,6 +53,30 @@
+ pub fn set_theme(ctx: &Context) {
+     ctx.set_theme(ThemePreference::Dark);
+ 
++    // Keep egui's Latin and emoji fonts and append a Chinese fallback.
++    #[cfg(not(target_arch = "wasm32"))]
++    {
++        let bundled = std::env::current_exe().ok().and_then(|path| {
++            path.parent().map(|dir| dir.join("NotoSansSC.ttf"))
++        });
++        let windows_fonts = std::env::var_os("WINDIR")
++            .map(std::path::PathBuf::from)
++            .map(|path| path.join("Fonts"));
++        let candidates = bundled.into_iter().chain(
++            windows_fonts.into_iter().flat_map(|dir| {
++                [dir.join("simhei.ttf"), dir.join("msyh.ttc"), dir.join("simsun.ttc")]
++            }),
++        );
++        if let Some(bytes) = candidates.filter_map(|path| std::fs::read(path).ok()).next() {
++            let mut fonts = egui::FontDefinitions::default();
++            fonts.font_data.insert("zh-cn".to_owned(), egui::FontData::from_owned(bytes).into());
++            for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
++                fonts.families.entry(family).or_default().push("zh-cn".to_owned());
++            }
++            ctx.set_fonts(fonts);
++        }
++    }
++
+     let mut style = (*ctx.global_style()).clone();
+     style.spacing.slider_width = 200_f32; // slider width can only be set globally
+     style.spacing.interact_size.x = 35.0;
+--- a/alvr/launcher/src/actions.rs
++++ b/alvr/launcher/src/actions.rs
+@@ -136,7 +136,7 @@
+     release: ReleaseInfo,
+ ) -> Result<()> {
+     worker_message_sender.send(WorkerMessage::ProgressUpdate(Progress {
+-        message: "Starting install".into(),
++        message: "开始安装".into(),
+         progress: 0.0,
+     }))?;
+ 
+@@ -152,7 +152,7 @@
+             let progress = total.map_or(0.0, |t| downloaded as f32 / t as f32);
+             worker_message_sender
+                 .send(WorkerMessage::ProgressUpdate(Progress {
+-                    message: "Downloading Client APK".into(),
++                    message: "正在下载客户端 APK".into(),
+                     progress,
+                 }))
+                 .ok();
+@@ -166,7 +166,7 @@
+         let progress = total.map_or(0.0, |t| downloaded as f32 / t as f32);
+         worker_message_sender
+             .send(WorkerMessage::ProgressUpdate(Progress {
+-                message: "Downloading ADB".into(),
++                message: "正在下载 ADB".into(),
+                 progress,
+             }))
+             .ok();
+@@ -192,14 +192,14 @@
+ 
+     if alvr_adb::commands::is_package_installed(&adb_path, &device_serial, application_id)? {
+         worker_message_sender.send(WorkerMessage::ProgressUpdate(Progress {
+-            message: "Uninstalling old APK".into(),
++            message: "正在卸载旧 APK".into(),
+             progress: 0.0,
+         }))?;
+         alvr_adb::commands::uninstall_package(&adb_path, &device_serial, application_id)?;
+     }
+ 
+     worker_message_sender.send(WorkerMessage::ProgressUpdate(Progress {
+-        message: "Installing new APK".into(),
++        message: "正在安装新 APK".into(),
+         progress: 0.0,
+     }))?;
+     alvr_adb::commands::install_package(&adb_path, &device_serial, &apk_path.to_string_lossy())?;
+@@ -230,7 +230,7 @@
+                 }))?
+             }
+             None => worker_message_sender.send(WorkerMessage::ProgressUpdate(Progress {
+-                message: format!("{message} (Progress unavailable)"),
++                message: format!("{message}（进度暂不可用）"),
+                 progress: 0.5,
+             }))?,
+         }
+@@ -246,7 +246,7 @@
+     req_client: &reqwest::Client,
+ ) -> Result<()> {
+     worker_message_sender.send(WorkerMessage::ProgressUpdate(Progress {
+-        message: "Starting install".into(),
++        message: "开始安装".into(),
+         progress: 0.0,
+     }))?;
+ 
+@@ -263,7 +263,7 @@
+ 
+     let buffer = download(
+         worker_message_sender,
+-        "Downloading Streamer",
++        "正在下载串流端",
+         url,
+         req_client,
+     )
+--- a/alvr/launcher/src/main.rs
++++ b/alvr/launcher/src/main.rs
+@@ -66,7 +66,7 @@
+     }
+ 
+     eframe::run_native(
+-        "ALVR Launcher",
++        "ALVR 启动器",
+         eframe::NativeOptions {
+             viewport: ViewportBuilder::default()
+                 .with_app_id("alvr.launcher")
+--- a/alvr/launcher/src/ui.rs
++++ b/alvr/launcher/src/ui.rs
+@@ -78,9 +78,9 @@
+     ) -> PopupType {
+         let response = alvr_gui_common::modal(
+             ctx,
+-            "Add version",
++            "添加版本",
+             {
+-                // Safety: unwrap is safe because the "Add release" button is available after populating the release_channels_info.
++                // Safety: unwrap is safe because the "添加版本" button is available after populating the release_channels_info.
+                 let release_channels_info = self.release_channels_info.as_ref().unwrap();
+                 Some(|ui: &mut Ui| {
+                     let version_str = version.string.clone();
+@@ -111,11 +111,11 @@
+                         .collect();
+ 
+                     Grid::new("add-version-grid").num_columns(2).show(ui, |ui| {
+-                        ui.label("Channel");
++                        ui.label("渠道");
+                         ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
+                             let channel_str = match version.release_channel {
+-                                ReleaseChannelType::Stable => "Stable",
+-                                ReleaseChannelType::Nightly => "Nightly",
++                                ReleaseChannelType::Stable => "稳定版",
++                                ReleaseChannelType::Nightly => "每日开发版",
+                             };
+ 
+                             ComboBox::from_id_salt("channel")
+@@ -127,7 +127,7 @@
+                                             string: release_channels_info.stable[0].version.clone(),
+                                             release_channel: ReleaseChannelType::Stable,
+                                         },
+-                                        "Stable",
++                                        "稳定版",
+                                     );
+                                     ui.selectable_value(
+                                         &mut version,
+@@ -137,13 +137,13 @@
+                                                 .clone(),
+                                             release_channel: ReleaseChannelType::Nightly,
+                                         },
+-                                        "Nightly",
++                                        "每日开发版",
+                                     );
+                                 })
+                         });
+                         ui.end_row();
+ 
+-                        ui.label("Version");
++                        ui.label("版本");
+                         ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
+                             ComboBox::from_id_salt("version")
+                                 .selected_text(version_str)
+@@ -156,12 +156,12 @@
+                         ui.end_row();
+ 
+                         if cfg!(windows) {
+-                            ui.label("Copy session from:");
++                            ui.label("复制配置自：");
+                             ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
+                                 ComboBox::from_id_salt("session")
+-                                    .selected_text(session_version.clone().unwrap_or("None".into()))
++                                    .selected_text(session_version.clone().unwrap_or("无".into()))
+                                     .show_ui(ui, |ui| {
+-                                        ui.selectable_value(&mut session_version, None, "None");
++                                        ui.selectable_value(&mut session_version, None, "无");
+                                         for ver_str in installations_with_session {
+                                             ui.selectable_value(
+                                                 &mut session_version,
+@@ -176,7 +176,7 @@
+                     });
+                 })
+             },
+-            &[ModalButton::Cancel, ModalButton::Custom("Install".into())],
++            &[ModalButton::Cancel, ModalButton::Custom("安装".into())],
+             None,
+         );
+ 
+@@ -224,10 +224,10 @@
+         let mut delete_version = false;
+         let response = alvr_gui_common::modal(
+             ctx,
+-            "Edit version",
++            "编辑版本",
+             Some(|ui: &mut Ui| {
+                 ui.with_layout(Layout::top_down_justified(Align::Center), |ui| {
+-                    delete_version = ui.button("Delete version").clicked();
++                    delete_version = ui.button("删除版本").clicked();
+                 });
+             }),
+             &[ModalButton::Close],
+@@ -246,18 +246,18 @@
+     fn delete_popup(&mut self, ctx: &Context, version: String) -> PopupType {
+         let response = alvr_gui_common::modal(
+             ctx,
+-            "Are you sure?",
++            "确定吗？",
+             Some({
+                 let version = version.clone();
+                 move |ui: &mut Ui| {
+                     ui.with_layout(Layout::top_down(Align::Center), |ui| {
+-                        ui.label(format!("This will permanently delete version {version}"));
++                        ui.label(format!("将永久删除版本 {version}"));
+                     });
+                 }
+             }),
+             &[
+                 ModalButton::Cancel,
+-                ModalButton::Custom("Delete version".into()),
++                ModalButton::Custom("删除版本".into()),
+             ],
+             None,
+         );
+@@ -266,7 +266,7 @@
+             Some(ModalButton::Cancel) => PopupType::None,
+             Some(ModalButton::Custom(_)) => {
+                 if let Err(e) = actions::delete_installation(&version) {
+-                    self.state = State::Error(format!("Failed to delete version: {e}"));
++                    self.state = State::Error(format!("删除版本失败：{e}"));
+                 }
+ 
+                 self.installations = actions::get_installations();
+@@ -298,10 +298,10 @@
+         CentralPanel::default().show(ui, |ui| match &self.state {
+             State::Default => {
+                 ui.with_layout(Layout::top_down(Align::Center), |ui| {
+-                    ui.label(RichText::new("ALVR Launcher").size(25.0).strong());
++                    ui.label(RichText::new("ALVR 启动器").size(25.0).strong());
+                     ui.label(match &self.release_channels_info {
+-                        Some(data) => format!("Latest stable release: {}", data.stable[0].version),
+-                        None => "Fetching latest release...".into(),
++                        Some(data) => format!("最新稳定版：{}", data.stable[0].version),
++                        None => "正在获取最新版本……".into(),
+                     });
+ 
+                     for installation in &self.installations {
+@@ -316,13 +316,13 @@
+                                     .show(ui, |ui| {
+                                         ui.label(&installation.version);
+                                         ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
+-                                            if ui.button("Edit").clicked() {
++                                            if ui.button("编辑").clicked() {
+                                                 self.popup = PopupType::EditVersion(
+                                                     installation.version.clone(),
+                                                 );
+                                             }
+ 
+-                                            if ui.button("Open directory").clicked() {
++                                            if ui.button("打开目录").clicked() {
+                                                 open::that_in_background(path);
+                                             }
+ 
+@@ -339,7 +339,7 @@
+                                                 .add_enabled(
+                                                     release_info.is_some()
+                                                         || installation.is_apk_downloaded,
+-                                                    Button::new("Install APK"),
++                                                    Button::new("安装 APK"),
+                                                 )
+                                                 .clicked()
+                                             {
+@@ -351,12 +351,12 @@
+                                                         .ok();
+                                                 } else {
+                                                     self.state = State::Error(
+-                                                        "Failed to get release info".into(),
++                                                        "获取发布信息失败".into(),
+                                                     );
+                                                 }
+                                             };
+ 
+-                                            if ui.button("Launch").clicked() {
++                                            if ui.button("启动").clicked() {
+                                                 match actions::launch_dashboard(
+                                                     &installation.version,
+                                                 ) {
+@@ -381,7 +381,7 @@
+                     if ui
+                         .add_enabled(
+                             self.release_channels_info.is_some(),
+-                            Button::new("Add version"),
++                            Button::new("添加版本"),
+                         )
+                         .clicked()
+                     {
+@@ -417,10 +417,10 @@
+             State::Error(e) => {
+                 let e = e.clone(); // Avoid borrowing issues with the closure for the layout
+                 ui.with_layout(Layout::top_down(Align::Center), |ui| {
+-                    ui.colored_label(Color32::LIGHT_RED, "Error!");
++                    ui.colored_label(Color32::LIGHT_RED, "错误！");
+                     ui.label(e);
+ 
+-                    if ui.button("Close").clicked() {
++                    if ui.button("关闭").clicked() {
+                         self.state = State::Default;
+                     }
+                 });
