@@ -1,0 +1,91 @@
+name: Build and release Windows zh-CN
+on:
+  push:
+    branches: [zh-cn]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: zh-cn-windows
+  cancel-in-progress: true
+env:
+  CARGO_TERM_COLOR: always
+jobs:
+  apply-localization:
+    if: github.repository == 'moyange/ALVR' && github.ref == 'refs/heads/zh-cn'
+    runs-on: ubuntu-latest
+    outputs:
+      source-sha: ${{ steps.apply.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Apply reviewed localization patch
+        id: apply
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f alvr/dashboard/src/dashboard/components/settings_controls/zh_cn.rs ]; then
+            git apply --check zh-cn-localization.patch
+            git apply zh-cn-localization.patch
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add alvr README.zh-CN.md
+            git commit -m 'localization: Simplified Chinese dashboard and launcher'
+            git push origin HEAD:zh-cn
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  build-windows:
+    needs: apply-localization
+    if: github.repository == 'moyange/ALVR' && github.ref == 'refs/heads/zh-cn'
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+          ref: ${{ needs.apply-localization.outputs.source-sha }}
+      - uses: crazy-max/ghaction-chocolatey@v4
+        with:
+          args: install zip unzip pkgconfiglite
+      - name: Prepare dependencies
+        env:
+          RUST_BACKTRACE: 1
+        run: cargo xtask prepare-deps --platform windows
+      - name: Build Windows release binaries
+        env:
+          RUST_BACKTRACE: 1
+        run: |
+          cargo xtask build-streamer --platform windows --release --ci
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo xtask build-launcher --platform windows --release --ci
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Bundle Chinese font and license
+        shell: pwsh
+        run: |
+          $base = 'https://raw.githubusercontent.com/google/fonts/2894aab31764f10f29c421bdfd2340d3b382d384/ofl/notosanssc'
+          Invoke-WebRequest "$base/NotoSansSC%5Bwght%5D.ttf" -OutFile NotoSansSC.ttf
+          Invoke-WebRequest "$base/OFL.txt" -OutFile NotoSansSC-OFL.txt
+          $executables = @(Get-ChildItem build -Recurse -File -Filter '*.exe' | Where-Object { $_.Name -match 'dashboard|launcher' })
+          if ($executables.Count -lt 2) { throw 'Dashboard and launcher executables not found' }
+          foreach ($exe in $executables) {
+            Copy-Item NotoSansSC.ttf $exe.DirectoryName
+            Copy-Item NotoSansSC-OFL.txt $exe.DirectoryName
+          }
+      - name: Package
+        run: |
+          New-Item artifacts -ItemType Directory -Force
+          Compress-Archive -Path build/alvr_streamer_windows -DestinationPath artifacts/alvr_streamer_windows_zh-cn.zip
+          Compress-Archive -Path build/alvr_launcher_windows -DestinationPath artifacts/alvr_launcher_windows_zh-cn.zip
+          Get-FileHash -Algorithm SHA256 artifacts/*.zip | ForEach-Object { "$($_.Hash.ToLowerInvariant())  $([IO.Path]::GetFileName($_.Path))" } | Set-Content artifacts/SHA256SUMS.txt -Encoding ascii
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Windows Chinese packages
+          path: artifacts/*
+          if-no-files-found: error
+      - name: Publish experimental prerelease
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "v21.0.0-dev17-zh-cn.$env:GITHUB_RUN_NUMBER"
+          gh release create $tag artifacts/alvr_streamer_windows_zh-cn.zip artifacts/alvr_launcher_windows_zh-cn.zip artifacts/SHA256SUMS.txt --target ${{ needs.apply-localization.outputs.source-sha }} --prerelease --title "ALVR v21 dev17 简体中文测试版 $env:GITHUB_RUN_NUMBER" --notes "基于 ALVR v21 dev17 的非官方 Windows 中文测试版。包含控制面板、启动器和简体中文字体。保留原始协议及配置键。Quest 客户端需使用与源码匹配的官方 Nightly；未进行真机验收，部分高级帮助及底层日志仍为英文。"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
