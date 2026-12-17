@@ -1,3 +1,4 @@
+mod zh_cn;
 pub mod array;
 pub mod boolean;
 pub mod choice;
@@ -44,6 +45,10 @@ fn grid_flow_inline(ui: &mut Ui, allow_inline: bool) {
 }
 
 pub fn get_display_name(id: &str, strings: &HashMap<String, String>) -> String {
+    if let Some(translated) = zh_cn::zh_label(id, strings.get("display_name").map_or(id, String::as_str)) {
+        return translated.to_owned();
+    }
+
     strings.get("display_name").cloned().unwrap_or_else(|| {
         let mut chars = id.chars();
         chars.next().unwrap().to_uppercase().collect::<String>()
@@ -174,7 +179,7 @@ impl SettingControl {
             Self::Dictionary(control) => control.ui(ui, session_fragment, allow_inline),
             Self::None => {
                 grid_flow_inline(ui, allow_inline);
-                ui.add_enabled_ui(false, |ui| ui.label("Unimplemented UI"));
+                ui.add_enabled_ui(false, |ui| ui.label("尚未实现此界面"));
 
                 None
             }

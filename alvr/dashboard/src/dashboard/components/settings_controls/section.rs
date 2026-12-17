@@ -128,7 +128,7 @@ impl Control {
                     if entry.real_time_flag {
                         // The emoji is blue but it will be green in the UI
                         ui.colored_label(OK_GREEN, "🔵").on_hover_text_at_pointer(
-                            "This setting can be changed in real-time during streaming!",
+                            "此设置可在串流期间实时修改！",
                         );
                     }
                 });

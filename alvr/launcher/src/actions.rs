@@ -136,7 +136,7 @@ fn install_and_launch_apk(
     release: ReleaseInfo,
 ) -> Result<()> {
     worker_message_sender.send(WorkerMessage::ProgressUpdate(Progress {
-        message: "Starting install".into(),
+        message: "开始安装".into(),
         progress: 0.0,
     }))?;
 
@@ -152,7 +152,7 @@ fn install_and_launch_apk(
             let progress = total.map_or(0.0, |t| downloaded as f32 / t as f32);
             worker_message_sender
                 .send(WorkerMessage::ProgressUpdate(Progress {
-                    message: "Downloading Client APK".into(),
+                    message: "正在下载客户端 APK".into(),
                     progress,
                 }))
                 .ok();
@@ -166,7 +166,7 @@ fn install_and_launch_apk(
         let progress = total.map_or(0.0, |t| downloaded as f32 / t as f32);
         worker_message_sender
             .send(WorkerMessage::ProgressUpdate(Progress {
-                message: "Downloading ADB".into(),
+                message: "正在下载 ADB".into(),
                 progress,
             }))
             .ok();
@@ -192,14 +192,14 @@ fn install_and_launch_apk(
 
     if alvr_adb::commands::is_package_installed(&adb_path, &device_serial, application_id)? {
         worker_message_sender.send(WorkerMessage::ProgressUpdate(Progress {
-            message: "Uninstalling old APK".into(),
+            message: "正在卸载旧 APK".into(),
             progress: 0.0,
         }))?;
         alvr_adb::commands::uninstall_package(&adb_path, &device_serial, application_id)?;
     }
 
     worker_message_sender.send(WorkerMessage::ProgressUpdate(Progress {
-        message: "Installing new APK".into(),
+        message: "正在安装新 APK".into(),
         progress: 0.0,
     }))?;
     alvr_adb::commands::install_package(&adb_path, &device_serial, &apk_path.to_string_lossy())?;
@@ -230,7 +230,7 @@ async fn download(
                 }))?
             }
             None => worker_message_sender.send(WorkerMessage::ProgressUpdate(Progress {
-                message: format!("{message} (Progress unavailable)"),
+                message: format!("{message}（进度暂不可用）"),
                 progress: 0.5,
             }))?,
         }
@@ -246,7 +246,7 @@ async fn install_server(
     req_client: &reqwest::Client,
 ) -> Result<()> {
     worker_message_sender.send(WorkerMessage::ProgressUpdate(Progress {
-        message: "Starting install".into(),
+        message: "开始安装".into(),
         progress: 0.0,
     }))?;
 
@@ -263,7 +263,7 @@ async fn install_server(
 
     let buffer = download(
         worker_message_sender,
-        "Downloading Streamer",
+        "正在下载串流端",
         url,
         req_client,
     )

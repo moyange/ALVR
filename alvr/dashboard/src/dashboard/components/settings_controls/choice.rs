@@ -10,6 +10,10 @@ use serde_json as json;
 use std::collections::HashMap;
 
 fn get_display_name(id: &str, strings: &HashMap<String, String>) -> String {
+    if let Some(translated) = super::zh_cn::zh_label(id, strings.get("display_name").map_or(id, String::as_str)) {
+        return translated.to_owned();
+    }
+
     strings.get("display_name").cloned().unwrap_or_else(|| {
         let mut chars = id.chars();
 
@@ -148,7 +152,7 @@ impl Control {
                     self.variant_labels.len() + 1,
                     |idx| {
                         if idx == 0 {
-                            "Preset not applied".into()
+                            "未应用预设".into()
                         } else {
                             self.variant_labels[idx - 1].display.clone()
                         }

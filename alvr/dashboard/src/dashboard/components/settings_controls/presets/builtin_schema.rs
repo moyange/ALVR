@@ -34,7 +34,7 @@ pub fn resolution_schema() -> PresetSchemaNode {
         name: "Resolution".into(),
         strings: [(
             "help".into(),
-            "Choosing too high resolution (commonly 'High (width: 5184)') may result in high latency or black screen.".into(),
+            "过高的分辨率（通常为高：5184）可能导致高延迟或黑屏。".into(),
         )]
         .into_iter()
         .collect(),
@@ -115,9 +115,7 @@ pub fn codec_preset_schema() -> PresetSchemaNode {
         strings: [
             (
             "notice".into(),
-            "AV1 encoding is only supported on RDNA3, Ada Lovelace, Intel ARC or newer GPUs (AMD RX 7xxx+ , NVIDIA RTX 40xx+, Intel ARC)
-and on headsets that have XR2 Gen 2 onboard (Quest 3, Pico 4 Ultra).\n
-H264 encoding is currently NOT supported on Intel ARC GPUs on Windows."
+            "AV1 编码需要 RDNA3、Ada Lovelace、Intel ARC 或更新的显卡，以及搭载 XR2 Gen 2 的头显（例如 Quest 3、Pico 4 Ultra）。\nWindows 上的 Intel ARC 显卡目前不支持 H264 编码。"
                 .into(),
             ),
         ]
@@ -147,7 +145,7 @@ pub fn encoder_preset_schema() -> PresetSchemaNode {
         name: "Encoder preset".into(),
         strings: [(
             "help".into(),
-            "Selecting a quality too high may result in stuttering or still image!".into(),
+            "画质设置过高可能导致卡顿或画面停滞！".into(),
         )]
         .into_iter()
         .collect(),
@@ -186,10 +184,7 @@ pub fn foveation_preset_schema() -> PresetSchemaNode {
         name: "Foveation preset".into(),
         strings: [(
             "help".into(),
-            "Foveation affects pixelation on the edges of \
-            the screen and significantly reduces codec latency. 
-It is not recommended to fully disable it, as it may cause \
-shutterring and high encode/decode latency!"
+            "注视点编码会影响画面边缘像素密度，并显著降低编解码延迟。不建议完全禁用，否则可能导致卡顿或高延迟。"
                 .into(),
         )]
         .into_iter()
@@ -305,7 +300,7 @@ pub fn game_audio_schema() -> PresetSchemaNode {
         name: "Headset speaker".into(),
         strings: [(
             "notice".into(),
-            "You can change the default audio device from the system taskbar tray (bottom right)"
+            "可在系统任务栏右下角修改默认音频设备。"
                 .into(),
         )]
         .into_iter()

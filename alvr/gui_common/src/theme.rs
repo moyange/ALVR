@@ -53,6 +53,30 @@ pub mod graph_colors {
 pub fn set_theme(ctx: &Context) {
     ctx.set_theme(ThemePreference::Dark);
 
+    // Keep egui's Latin and emoji fonts and append a Chinese fallback.
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let bundled = std::env::current_exe().ok().and_then(|path| {
+            path.parent().map(|dir| dir.join("NotoSansSC.ttf"))
+        });
+        let windows_fonts = std::env::var_os("WINDIR")
+            .map(std::path::PathBuf::from)
+            .map(|path| path.join("Fonts"));
+        let candidates = bundled.into_iter().chain(
+            windows_fonts.into_iter().flat_map(|dir| {
+                [dir.join("simhei.ttf"), dir.join("msyh.ttc"), dir.join("simsun.ttc")]
+            }),
+        );
+        if let Some(bytes) = candidates.filter_map(|path| std::fs::read(path).ok()).next() {
+            let mut fonts = egui::FontDefinitions::default();
+            fonts.font_data.insert("zh-cn".to_owned(), egui::FontData::from_owned(bytes).into());
+            for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
+                fonts.families.entry(family).or_default().push("zh-cn".to_owned());
+            }
+            ctx.set_fonts(fonts);
+        }
+    }
+
     let mut style = (*ctx.global_style()).clone();
     style.spacing.slider_width = 200_f32; // slider width can only be set globally
     style.spacing.interact_size.x = 35.0;
